@@ -71,12 +71,12 @@ _update() {
 
 	_u__error_msg="$(wget -q -O- --no-check-certificate "${_u__url}" \
 		>"${_u__tmpfile}" 2>&1 || curl -s "${_u__url}" \
-		>"${_u__tmpfile}" 2>&1)" || {
-		printf "%s\\n%s\\n" \
-			"ERROR: Failed to fetch update, please try later or update manually" \
-			"${_u__error_msg}" >&2
-		return 1
-	}
+			>"${_u__tmpfile}" 2>&1)" || {
+			printf "%s\\n%s\\n" \
+				"ERROR: Failed to fetch update, please try later or update manually" \
+				"${_u__error_msg}" >&2
+			return 1
+		}
 
 	_u__update_version_long="$(awk -F\" \
 		'/VERSION=/{print $2;exit}' "${_u__tmpfile}" 2>/dev/null)"
@@ -203,13 +203,13 @@ for arg in "${@}"; do #parse options
 done
 
 if [ -n "${stdin_is_pipe}" ] || [ -z "${stdin_is_tty}" ]; then #stdin is pipe-ish
-	_cb_copy                                                      #send stdin to the clipboard
+	_cb_copy #send stdin to the clipboard
 	#if [ ! -n "${stdout_is_tty}" ]; then #also, stdout is either a pipe or a redirection
 	#_cb_paste #send clipboard content to that pipe/redirection, enables chaining `man tee`
 	#fi
 	_cb_paste #doesn't matter if stdout is a pipe a redirection or a tty,
 	#always output clipboard content, it reflects `tee` behavior
-else                                #stdin is not a pipe
+else #stdin is not a pipe
 	_cb_paste                          #output the clipboard
 	if [ -n "${stdout_is_tty}" ]; then #stdout is not a pipe so we don't have to
 		#be strict about not altering the output
